@@ -107,6 +107,8 @@ More automations to be added soon..
 * [x] Login
 * [x] Add a member to a workspace
 * [x] Share a project _(board)_ with a member
+* [x] Board roles: **Admin** (manages members), **Member** (changes the board) and read-only **Observer**
+* [x] Private, Workspace and Public boards
 * [x] Remove members from workspaces & projects
 * [x] Edit user account
 * [x] Upload profile picture :frame\_photo:
