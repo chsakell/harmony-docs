@@ -27,10 +27,33 @@ This application is responsible to accept webhook requests coming from GitHub. I
     "Password": "",
     "VirtualHost": ""
   },
+  "GitHubConfiguration": {
+    "WebhookSecret": "<the webhook's Secret on GitHub>",
+    "WebhookLockTimeout": "00:00:05"
+  },
   "ElasticConfiguration": {
     "Uri": "http://localhost:9200"
   }
 ```
+
+#### Webhook secret
+
+Harmony processes a webhook request only when GitHub has signed it with the webhook's **Secret**. GitHub sends the signature in the `X-Hub-Signature-256` header, and Harmony checks it against `GitHubConfiguration:WebhookSecret`. Without this check, anyone who can reach the URL could post fake pushes, branches or pull requests to your boards.
+
+* Pick a long random value, for example the output of `openssl rand -hex 32`. Set the same value in Harmony and on GitHub (see [GitHub WebHooks](#github-webhooks) below).
+* Keep it out of source control: set it as the environment variable `GitHubConfiguration__WebhookSecret` rather than in **appsettings.json**.
+* **While no secret is configured, Harmony refuses every webhook request with 503.** Card Git activity stops updating until you set one.
+
+Where to set it depends on how you run Harmony:
+
+| How you run Harmony | Where the secret comes from |
+| --- | --- |
+| .NET Aspire (`Harmony.AppHost`) | Generated on the first run and kept in the AppHost's user secrets as `Parameters:github-webhook-secret`. Copy that value into GitHub, or replace it with your own. |
+| Docker Compose | The `GITHUB_WEBHOOK_SECRET` variable, for example in your `.env` file. |
+| Kubernetes (`.k8s`) | The `github-webhook-secret` key of the `harmony-secrets` Secret. It has no development default; add it to `base/secrets.env` or to your own Secret. |
+| Visual Studio, `dotnet run` | The environment variable `GitHubConfiguration__WebhookSecret` of the SourceControl process. |
+
+`WebhookLockTimeout` is optional. Harmony processes one request per repository at a time; a request that waits longer than this timeout for another one to finish gets 503. GitHub stops waiting for an answer after 10 seconds, so it must be between `00:00:00` and `00:00:10`; with any other value the SourceControl application does not start.
 
 By default, <mark style="color:blue;">Harmony.Integrations.SourceControl</mark> application runs on port **7113** as you can find in the **Properties/launchSettings.json** file. When running locally, you need to create a public URL that forwards the GitHub requests to your local instance and for this you can use [ngrok](https://ngrok.com/). It can generate a publicly accessible URL that forwards the requests to your local source control application.&#x20;
 
@@ -73,7 +96,8 @@ Organizations are free to create by the way but aren't required to configure the
 
 <figure><img src="../.gitbook/assets/image.png" alt=""><figcaption><p>GitHub webhook</p></figcaption></figure>
 
-2. **Which events would you like to trigger this webhook?**\
+2. Fill the **Secret** with the same value as Harmony's webhook secret (see [Webhook secret](#webhook-secret)). Requests without it are refused.
+3. **Which events would you like to trigger this webhook?**\
    Select the **Let me select individual events** option and check the following events:
 
 * Branch or tag creation
@@ -81,7 +105,20 @@ Organizations are free to create by the way but aren't required to configure the
 * Pull requests
 * Pushes
 
-3. Activate the Webhook and save it.
+4. Activate the Webhook and save it. GitHub sends a **ping** request; in the webhook's **Recent Deliveries** tab it should show a green tick (200).
+
+#### When a delivery fails
+
+The webhook's **Recent Deliveries** tab shows the status Harmony answered for each request:
+
+| Status | Meaning | What to do |
+| --- | --- | --- |
+| 200 | Processed, or an event Harmony does not use. | - |
+| 401 | The signature is missing or does not match. | Set the same Secret on GitHub and in Harmony. |
+| 500 | Harmony failed to process it, for example because MongoDB was down. | Check the SourceControl logs, then **Redeliver**. |
+| 503 | No webhook secret is configured, or another request for the same repository took too long. | Configure the secret, or **Redeliver**. |
+
+GitHub does not retry failed deliveries on its own. You can redeliver one from **Recent Deliveries** for 3 days ([GitHub docs](https://docs.github.com/en/webhooks/using-webhooks/handling-failed-webhook-deliveries)).
 
 ### Card Git Activity
 
