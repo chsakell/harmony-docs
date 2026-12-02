@@ -53,7 +53,7 @@ Where to set it depends on how you run Harmony:
 | Kubernetes (`.k8s`) | The `github-webhook-secret` key of the `harmony-secrets` Secret. It has no development default; add it to `base/secrets.env` or to your own Secret. |
 | Visual Studio, `dotnet run` | The environment variable `GitHubConfiguration__WebhookSecret` of the SourceControl process. |
 
-`WebhookLockTimeout` is optional. Harmony processes one request per repository at a time; a request that waits longer than this timeout for another one to finish gets 503. GitHub stops waiting for an answer after 10 seconds, so keep it below that.
+`WebhookLockTimeout` is optional. Harmony processes one request per repository at a time; a request that waits longer than this timeout for another one to finish gets 503. GitHub stops waiting for an answer after 10 seconds, so it must be between `00:00:00` and `00:00:10`; with any other value the SourceControl application does not start.
 
 By default, <mark style="color:blue;">Harmony.Integrations.SourceControl</mark> application runs on port **7113** as you can find in the **Properties/launchSettings.json** file. When running locally, you need to create a public URL that forwards the GitHub requests to your local instance and for this you can use [ngrok](https://ngrok.com/). It can generate a publicly accessible URL that forwards the requests to your local source control application.&#x20;
 
