@@ -51,7 +51,7 @@ HARMONY_GATEWAY_IP=
 ```
 
 {% hint style="info" %}
-The Api limits sign-ins per caller address. On Docker Desktop every caller reaches the containers from the same Docker network address, so in docker compose on Docker Desktop all callers share one sign-in limit. On a Linux Docker host the gateway sees each caller's own address.
+The Api limits sign-ins per caller address. On Docker Desktop every caller reaches the containers from the same Docker network address, so in docker compose on Docker Desktop all callers share one sign-in limit. On a Linux Docker host the gateway sees a remote caller's own address; callers on the Docker host itself still share one address.
 {% endhint %}
 
 There are no demo accounts in docker compose. Set `HARMONY_ADMIN_EMAIL` and `HARMONY_ADMIN_PASSWORD` to create the first administrator; without them nobody can sign in. See [Accounts, signing key and sign-in](../deployment.md#accounts-signing-key-and-sign-in) for the other sign-in settings.
