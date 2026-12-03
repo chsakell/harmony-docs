@@ -36,6 +36,9 @@ Before starting Harmony this way, complete all the following required steps:
 * [x] **Optional**: You have a Redis instance up and running and you have configured the **RedisConnectionString** property in the <mark style="color:blue;">Harmony.SignalR</mark> project's appsettings.json file.&#x20;
 * [x] **Important!** You have set the **gatewayUrl** property in the <mark style="color:blue;">**Harmony.Client**</mark> project's **www** folder, in the appsettings.json file, equal to <mark style="color:blue;">Harmony.ApiGateway</mark> host URL
 * [x] You have set the _AppEndpointConfiguration:FrontendUrl_ in Harmony.Api. This will be used for email templates in order to configure any links to the front.
+* [x] **Optional**: You have set a signing key for <mark style="color:blue;">Harmony.Api</mark> in the environment variable `IdentityConfiguration__SigningKey` (at least 32 bytes, for example from `openssl rand -base64 48`). Run as Development without one, the Api makes a random key on every start and logs a warning, so everyone signs in again after each restart. Outside Development the key is required; see [Accounts, signing key and sign-in](deployment.md#accounts-signing-key-and-sign-in).
+
+Run as **Development**, Harmony.Api creates two demo accounts: `admin@harmony.com` (Administrator) and `john@harmony.com`, both with the password `Pa$$w0rd!`. They exist only in Development.
 
 {% content-ref url="docker/" %}
 [docker](docker/)

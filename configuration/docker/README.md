@@ -34,7 +34,21 @@ Please read the official Microsoft's [guide](https://learn.microsoft.com/en-us/a
 
 #### Settings and credentials (.env)
 
-All credentials and host ports are read from environment variables with development defaults, so the **.env** file is optional. To change them, copy **.env.example** to **.env** at the root of the solution (it is git-ignored) and edit the values:
+Copy **.env.example** to **.env** at the root of the solution (it is git-ignored). Harmony.Api runs as **Production** in docker compose, so the **.env** file must set its signing key; every `docker compose` command stops with a message until it does:
+
+```properties
+# Required: the key that signs access tokens, at least 32 bytes (openssl rand -base64 48)
+HARMONY_JWT_SIGNING_KEY=
+# Optional, both or neither: the first administrator (password: 12 to 128 characters)
+HARMONY_ADMIN_EMAIL=
+HARMONY_ADMIN_PASSWORD=
+# Optional: the compose network, which the Api trusts for X-Forwarded-For (default 172.30.0.0/24)
+HARMONY_SUBNET=
+```
+
+There are no demo accounts in docker compose. Set `HARMONY_ADMIN_EMAIL` and `HARMONY_ADMIN_PASSWORD` to create the first administrator; without them nobody can sign in. See [Accounts, signing key and sign-in](../deployment.md#accounts-signing-key-and-sign-in) for the other sign-in settings.
+
+The other credentials and host ports have development defaults. To change them, edit their values in **.env**:
 
 ```properties
 HARMONY_CERT_PASSWORD=HarmonyTeamsSecretKey
@@ -74,9 +88,21 @@ In case you are running Harmony via Visual Studio or Aspire, stop it before runn
 | Kibana | [http://localhost:5601](http://localhost:5601) |
 | RabbitMQ management | [http://localhost:15672](http://localhost:15672) |
 
+Sign in with the administrator you set in `HARMONY_ADMIN_EMAIL` and `HARMONY_ADMIN_PASSWORD`.
+
 {% hint style="info" %}
 The standalone Blazor WASM project <mark style="color:blue;">Harmony.Client</mark> is served by **Nginx** over HTTP.
 {% endhint %}
+
+#### Upgrading from 3.0.0 or earlier
+
+1. Set `HARMONY_JWT_SIGNING_KEY` in **.env** (`openssl rand -base64 48`).
+2. Set `HARMONY_ADMIN_EMAIL` to an administrator's email, for example `admin@harmony.com`, and `HARMONY_ADMIN_PASSWORD` to a new password. If that account still has the published password, the Api replaces it at startup.
+3. Run `docker compose down` once, so that the network is created again with the fixed subnet `HARMONY_SUBNET` (default `172.30.0.0/24`). If that subnet is in use on your machine, set another one.
+4. `docker compose build` and `docker compose up -d`. The Api updates the database, then refuses tokens signed with the old key, so every user signs in once.
+5. Remove `AppConfiguration__Secret` from any configuration of your own. It is ignored.
+
+The same steps for any host are in [Upgrading from 3.0.0 or earlier](../deployment.md#upgrading-from-3.0.0-or-earlier).
 
 Every service sends OpenTelemetry traces, metrics and logs to the standalone **Aspire dashboard** container (`harmony-aspire-dashboard`). Logs also go to Elasticsearch, see [distributed-logging.md](distributed-logging.md "mention").
 
