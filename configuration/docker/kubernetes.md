@@ -103,7 +103,13 @@ admin-password=<password>
 
 Without `admin-email` and `admin-password`, no account exists and nobody can sign in.
 
-The Api reads the caller's address from `X-Forwarded-For` only through the pod network, set as `IdentityConfiguration__TrustedProxies__0` in **.k8s/base/apps/api.yaml** to Docker Desktop's `10.1.0.0/16`. On another cluster, set it to that cluster's pod network (kind uses `10.244.0.0/16`). Behind an ingress or load balancer, add its network as `IdentityConfiguration__TrustedProxies__1`. See [Accounts, signing key and sign-in](../deployment.md#accounts-signing-key-and-sign-in) for the other settings.
+The Api reads the caller's address from `X-Forwarded-For` only through the pod network, set as `IdentityConfiguration__TrustedProxies__0` in **.k8s/base/apps/api.yaml** to Docker Desktop's `10.1.0.0/16`. On another cluster, set it to that cluster's pod network (kind uses `10.244.0.0/16`). Behind an ingress or load balancer, add its network as `IdentityConfiguration__TrustedProxies__1`.
+
+{% hint style="warning" %}
+If kube-proxy, a NodePort or LoadBalancer Service, or an ingress rewrites the caller's source address to one inside the pod network, then trusting the pod network trusts each caller's own `X-Forwarded-For`, and the sign-in limit can be bypassed. Set `externalTrafficPolicy: Local` on the gateway's Service so the caller's address is kept, or narrow `TrustedProxies__0` so that it does not contain the rewritten address.
+{% endhint %}
+
+See [Accounts, signing key and sign-in](../deployment.md#accounts-signing-key-and-sign-in) for the other settings.
 
 #### Upgrading from 3.0.0 or earlier
 

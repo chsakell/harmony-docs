@@ -42,9 +42,17 @@ HARMONY_JWT_SIGNING_KEY=
 # Optional, both or neither: the first administrator (password: 12 to 128 characters)
 HARMONY_ADMIN_EMAIL=
 HARMONY_ADMIN_PASSWORD=
-# Optional: the compose network, which the Api trusts for X-Forwarded-For (default 172.30.0.0/24)
+# Optional, all three or none: the compose network (default 172.30.0.0/24), the range other containers get
+# addresses from (default 172.30.0.0/25) and the gateway's fixed address outside it, the only address whose
+# X-Forwarded-For the Api trusts (default 172.30.0.254)
 HARMONY_SUBNET=
+HARMONY_IP_RANGE=
+HARMONY_GATEWAY_IP=
 ```
+
+{% hint style="info" %}
+The Api limits sign-ins per caller address. On Docker Desktop every caller reaches the containers from the same Docker network address, so in docker compose on Docker Desktop all callers share one sign-in limit. On a Linux Docker host the gateway sees each caller's own address.
+{% endhint %}
 
 There are no demo accounts in docker compose. Set `HARMONY_ADMIN_EMAIL` and `HARMONY_ADMIN_PASSWORD` to create the first administrator; without them nobody can sign in. See [Accounts, signing key and sign-in](../deployment.md#accounts-signing-key-and-sign-in) for the other sign-in settings.
 
@@ -98,7 +106,7 @@ The standalone Blazor WASM project <mark style="color:blue;">Harmony.Client</mar
 
 1. Set `HARMONY_JWT_SIGNING_KEY` in **.env** (`openssl rand -base64 48`).
 2. Set `HARMONY_ADMIN_EMAIL` to an administrator's email, for example `admin@harmony.com`, and `HARMONY_ADMIN_PASSWORD` to a new password. If that account still has the published password, the Api replaces it at startup.
-3. Run `docker compose down` once, so that the network is created again with the fixed subnet `HARMONY_SUBNET` (default `172.30.0.0/24`). If that subnet is in use on your machine, set another one.
+3. Run `docker compose down` once, so that the network is created again with the fixed subnet `HARMONY_SUBNET` (default `172.30.0.0/24`) and the gateway gets its fixed address `HARMONY_GATEWAY_IP` (default `172.30.0.254`). If that subnet is in use on your machine, set `HARMONY_SUBNET`, `HARMONY_IP_RANGE` and `HARMONY_GATEWAY_IP` together.
 4. `docker compose build` and `docker compose up -d`. The Api updates the database, then refuses tokens signed with the old key, so every user signs in once.
 5. Remove `AppConfiguration__Secret` from any configuration of your own. It is ignored.
 
