@@ -89,6 +89,36 @@ Credentials are stored in the `harmony-secrets` Secret, generated from **.k8s/ba
 **.k8s/base/secrets.env** contains **development** credentials only. For any shared environment, change the values, or create the `harmony-secrets` Secret yourself with the same keys and remove the `secretGenerator` from **base/kustomization.yaml**. Database passwords are written into the volumes on first start.
 {% endhint %}
 
+#### Signing key and first administrator
+
+Harmony.Api runs as **Production** on Kubernetes, so it creates no demo accounts, and its pod does not start (`CreateContainerConfigError`) until `harmony-secrets` has a `jwt-signing-key`. It has no development default. Before you deploy, add these to **.k8s/base/secrets.env** (and do not commit them), or to your own `harmony-secrets`:
+
+```properties
+# Required: at least 32 bytes, for example from openssl rand -base64 48
+jwt-signing-key=<your key>
+# Optional, both or neither: the first administrator (password: 12 to 128 characters)
+admin-email=<email>
+admin-password=<password>
+```
+
+Without `admin-email` and `admin-password`, no account exists and nobody can sign in.
+
+The Api reads the caller's address from `X-Forwarded-For` only through the pod network, set as `IdentityConfiguration__TrustedProxies__0` in **.k8s/base/apps/api.yaml** to Docker Desktop's `10.1.0.0/16`. On another cluster, set it to that cluster's pod network (kind uses `10.244.0.0/16`). Behind an ingress or load balancer, add its network as `IdentityConfiguration__TrustedProxies__1`.
+
+{% hint style="warning" %}
+If kube-proxy, a NodePort or LoadBalancer Service, or an ingress rewrites the caller's source address to one inside the pod network, then trusting the pod network trusts each caller's own `X-Forwarded-For`, and the sign-in limit can be bypassed. Set `externalTrafficPolicy: Local` on the gateway's Service so the caller's address is kept, or narrow `TrustedProxies__0` so that it does not contain the rewritten address.
+{% endhint %}
+
+See [Accounts, signing key and sign-in](../deployment.md#accounts-signing-key-and-sign-in) for the other settings.
+
+#### Upgrading from 3.0.0 or earlier
+
+1. Add `jwt-signing-key` to `harmony-secrets` (`openssl rand -base64 48`).
+2. Add `admin-email` (an administrator's email, for example `admin@harmony.com`) and `admin-password` (a new password). If that account still has the published password, the Api replaces it at startup.
+3. Behind an ingress or load balancer, add its network to the Api's `TrustedProxies`.
+4. `kubectl apply -k` your overlay. The Api updates the database, then refuses tokens signed with the old key, so every user signs in once.
+5. Remove `AppConfiguration__Secret` from any configuration of your own. It is ignored.
+
 {% embed url="https://youtu.be/kWQrQri5Dxs" %}
 Harmony on Kubernetes
 {% endembed %}

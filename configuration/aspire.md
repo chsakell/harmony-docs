@@ -49,7 +49,11 @@ dotnet run --project src/Aspire/Harmony.AppHost --launch-profile https-postgres
 {% endtab %}
 {% endtabs %}
 
-The console prints the dashboard login link, for example `https://localhost:17180/login?t=...`. When every resource is **Running / Healthy**, open Harmony at [https://localhost:7096](https://localhost:7096) and sign in with one of the default users.
+The console prints the dashboard login link, for example `https://localhost:17180/login?t=...`. When every resource is **Running / Healthy**, open Harmony at [https://localhost:7096](https://localhost:7096) and sign in with a demo account: `admin@harmony.com` (Administrator) or `john@harmony.com`, both with the password `Pa$$w0rd!`.
+
+{% hint style="warning" %}
+The demo accounts exist only because the AppHost runs Harmony.Api as **Development**. In any other environment the Api creates no demo account and refuses that password. See [Accounts, signing key and sign-in](deployment.md#accounts-signing-key-and-sign-in).
+{% endhint %}
 
 {% hint style="info" %}
 The first run takes a few minutes because Docker pulls the container images (SQL Server alone is about 1.5 GB). Later runs reuse the images and the running containers, so they start in seconds.
@@ -83,6 +87,7 @@ The AppHost injects all configuration as environment variables in the shape the 
 * `RedisConnectionString`, plus `CacheProvider=Redis` for Harmony.Api & Harmony.Automations. In Harmony.SignalR it turns on the Redis backplane.
 * `AppEndpointConfiguration__*` (Api, Automations and SourceControl endpoints, FrontendUrl)
 * `ElasticConfiguration__Uri`, which is empty unless Elasticsearch is enabled
+* `IdentityConfiguration__SigningKey` for Harmony.Api: the key that signs access tokens, generated on the first run (see [Persistence, passwords and reset](#persistence-passwords-and-reset))
 
 #### Startup order
 
@@ -146,7 +151,7 @@ dotnet user-secrets set "ConnectionStrings:notifications-jobs-local" "Server=.;D
 
 ### Persistence, passwords and reset
 
-The passwords of SQL Server, PostgreSQL, MongoDB, RabbitMQ and Redis are generated on the first run. They are stored in the AppHost **user secrets** as `Parameters:sql-password`, `Parameters:postgres-password`, `Parameters:mongodb-password`, `Parameters:rabbitmq-password` and `Parameters:redis-password`. To see them, run:
+The passwords of SQL Server, PostgreSQL, MongoDB, RabbitMQ and Redis are generated on the first run. They are stored in the AppHost **user secrets** as `Parameters:sql-password`, `Parameters:postgres-password`, `Parameters:mongodb-password`, `Parameters:rabbitmq-password` and `Parameters:redis-password`. Harmony.Api's signing key is generated the same way and kept as `Parameters:jwt-signing-key`; if you remove or change it, everyone is signed out once. To see them, run:
 
 ```powershell
 dotnet user-secrets list --project src/Aspire/Harmony.AppHost
