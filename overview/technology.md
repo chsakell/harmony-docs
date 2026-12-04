@@ -18,7 +18,7 @@ The stack, tools, frameworks used in Harmony are the following:
 | ---------------- | ------------------ | --------------------------------- |
 | Entity Framework | Clean architecture | [RabbitMQ](https://rabbitmq.com/) |
 | Dapper           | CQRS MediatR       |                                   |
-|                  |                    |                                   |
+|                  | Mapperly mapping   |                                   |
 
 | Orchestration & local development                                                           | Observability                                                                  | Gateway                                       |
 | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------- |
