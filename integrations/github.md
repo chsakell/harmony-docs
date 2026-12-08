@@ -134,11 +134,14 @@ Assuming you have a card item with serial key equal to **HARM-10** and title **S
 * [x] feature/harm-10-support-github-integration
 * [x] support-github-integration-harm-10
 * [x] harm-10
+* [x] feature/harm-10.support-github-integration
 
 You don't have to use the card's title in your branch's name, the critical part that creates the bonding is the serial key, which in the previous case is the **harm-10**.\
 
 
 * Harmony controller will try to figure out the serial key by running the **`([a-zA-Z]{3,5})-(\d+)`** regex on your branch name.&#x20;
+* The serial key must stand on its own: the start or end of the name, or one of `/`, `-`, `_`, `.`, `,` or a space, must come directly before and after it. For example `harm-10x` and `wip#harm-10` link no card.
+* If the name contains more than one serial key, the first one that stands on its own is used.
 * Avoid adding other numbers in your branch name
 {% endhint %}
 
