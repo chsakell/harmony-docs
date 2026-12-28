@@ -6,7 +6,52 @@ description: Read the changelog every time a new update is released
 
 Change log contains all version updates, old, current and upcoming with all important additions, fixes or improvements. The **unchecked** items of the _work in progress_ version, are the items remained before this build is released.
 
+### \[Version 3.2] - 28 December 2026
+
+{% hint style="info" %}
+This version adds **sprint lifecycle rules** and lets you **delete an Idle sprint**. It also fixes races that could leave a board without an Admin or move a sprint's issues halfway, and updates packages with high-severity security advisories.
+
+A script or integration that completes sprints through the API must change: when the sprint has unfinished issues, it must name exactly one destination, and moving them to a new sprint needs the new sprint's start and end dates. Read the [3.2.0 release notes](https://github.com/chsakell/Harmony/releases/tag/v3.2.0) before you upgrade a self-hosted server.
+{% endhint %}
+
+* [x] Delete an **Idle** sprint from the Sprints and Sprint views. Its issues move to the backlog. Read [sprints.md](../guide/scrum/sprints.md "mention").
+* [x] A completed sprint records when it was completed.
+* [x] Sprint lifecycle: only an Idle sprint with both dates can be started, and only an Active sprint can be completed. A refused action shows the reason.
+* [x] Completing a sprint asks for exactly one destination for unfinished issues: the backlog, an open sprint, or a new sprint with its dates.
+* [x] A board opened without a chosen sprint shows the Active sprint that starts first.
+* [x] Fix completing a sprint, which brought archived issues back and moved finished ones.
+* [x] Fix a failed or concurrent sprint start, completion, edit or delete leaving issues half-moved.
+* [x] Fix two member changes at the same moment leaving a board without an Admin.
+* [x] Fix rename, status and info of an inactive workspace answering as if it were found.
+* [x] Fix GitHub activity not linked to a card when its key sits next to `.` or `,`. Read [github.md](../integrations/github.md "mention").
+* [x] Update ASP.NET Core and EF Core to 10.0.16 and fix high-severity package advisories.
+
+### \[Version 3.1] - 04 December 2026
+
+{% hint style="info" %}
+This version hardens sign-in and tokens. A self-hosted server needs a **signing key** and a configured **administrator** before it upgrades, and everyone is signed out once. Read the [3.1.0 release notes](https://github.com/chsakell/Harmony/releases/tag/v3.1.0) first.
+{% endhint %}
+
+* [x] Configured signing key and administrator; no demo accounts outside Development.
+* [x] Sessions per device, account lockout and a sign-in rate limit.
+* [x] Short-lived access tokens that renew in the background.
+* [x] Replace AutoMapper and MediatR with Mapperly and Mediator.
+
+### \[Version 3.0] - 02 December 2026
+
+{% hint style="info" %}
+This version ships the .NET 10 and Aspire work listed under 2.17 below. It also requires sign-in for the core API, checks board and workspace access on every request, and checks GitHub webhook signatures. Read the [3.0.0 release notes](https://github.com/chsakell/Harmony/releases/tag/v3.0.0) before you upgrade a self-hosted server.
+{% endhint %}
+
+* [x] Every core API call requires sign-in.
+* [x] Board and workspace roles are checked on every request; refused requests answer 403 or 404.
+* [x] GitHub webhook deliveries need a configured secret and a valid signature.
+
 ### \[Version 2.17] - 24 November 2026
+
+{% hint style="info" %}
+These changes were never released as 2.17. They shipped in **3.0**.
+{% endhint %}
 
 {% hint style="info" %}
 This version upgrades Harmony to **.NET 10** and adds **.NET Aspire** for local development. A single <mark style="color:blue;">Harmony.AppHost</mark> project now starts all the infrastructure and services, and every service exports **OpenTelemetry** traces, metrics and logs. Read the [aspire.md](../configuration/aspire.md "mention") guide to get started.
